@@ -1,1006 +1,726 @@
 {
   "site": {
-    "title": "Example design review",
-    "brand": "Team · Design review",
-    "description": "Example gallery built from presentation-gallery-template.",
+    "title": "Grokbot ticket routing via Remote UI: proposal",
+    "brand": "Enterprise · Proposal",
+    "description": "Proposal to route Enterprise support tickets to Grokbot through the Remote UI network as an alternative to the gpu-server / Qwen 4 route, with platform-wide AI record naming and a per-ticket bot lifecycle.",
     "toc": true,
-    "toc_title": "Contents",
+    "toc_title": "Sections",
     "theme": {
       "mode": "light",
       "accent": "#1f4fff"
     },
-    "nav": [
-      {
-        "label": "Contents",
-        "href": "#toc"
-      },
-      {
-        "label": "Numbers",
-        "href": "#numbers"
-      },
-      {
-        "label": "Charts",
-        "href": "#charts"
-      },
-      {
-        "label": "Options",
-        "href": "#options"
-      },
-      {
-        "label": "FAQ",
-        "href": "#faq"
-      }
-    ],
     "footer": {
-      "left": "Draft for discussion. Not indexed by search engines. All figures on this page are example data.",
-      "right": "Edit content.json to change everything on this page."
+      "left": "Enterprise support ticket AI routing",
+      "right": "Proposal · Dec 26, 2026"
     }
   },
   "sections": [
     {
       "type": "intro",
-      "id": "intro",
-      "eyebrow": "Design review · Example",
-      "title": "Four directions for the new homepage",
-      "text": "Each option below links to its own page. Name what you like by number, such as **the hero from 02 and the pricing from 04**. This demo shows every section type the template supports.",
+      "title": "Routing support tickets to Grokbot through Remote UI",
+      "text": "A proposal for three linked changes: a **platform-wide AI record naming** option on any model, an **Enterprise account setting** that chooses where support tickets go for AI processing, and a **Remote UI integration** that creates one Grokbot per ticket, drives it until the ticket is closed, and deletes the bot afterwards.",
       "notes": [
         {
-          "title": "How to use",
-          "text": "Edit `content.json`, drop images in `assets/`, push. The site rebuilds on its own."
+          "title": "Status",
+          "text": "Proposal for discussion · nothing built yet"
         },
         {
-          "title": "Content",
-          "text": "Every block on this page comes from one JSON file."
+          "title": "Research base",
+          "text": "Enterprise `dev` at `ab98b2b`, Remote UI `dev`, helper `main` (2.9.66)"
         },
         {
-          "title": "Private by default",
-          "text": "Pages carry noindex and robots.txt blocks crawlers, but anyone with the link can open it."
-        }
-      ]
-    },
-    {
-      "type": "callout",
-      "id": "about",
-      "tone": "info",
-      "lead": "About the numbers:",
-      "compact": true,
-      "eyebrow": "Note",
-      "toc": false,
-      "text": "Every figure, date and vendor on this page is **example data** invented for the demo. Swap in your own."
-    },
-    {
-      "type": "highlights",
-      "id": "start",
-      "eyebrow": "Start here",
-      "nav": "Start here",
-      "title": "Two worth discussing first",
-      "items": [
-        {
-          "ref": "01",
-          "title": "Option A",
-          "text": "The safest base: thin rules, line-art graphics, blue accent.",
-          "href": "#item-01"
+          "title": "Requested by",
+          "text": "Chris Engelsma, Dec 26, 2026"
         },
         {
-          "ref": "03",
-          "title": "Option C",
-          "text": "Dark and premium. Tests a moodier brand.",
-          "href": "#item-03"
-        }
-      ]
-    },
-    {
-      "type": "metrics",
-      "id": "numbers",
-      "eyebrow": "Key numbers",
-      "title": "Headline numbers",
-      "text": "Example data: four KPI cards. Tone colors a value.",
-      "items": [
-        {
-          "label": "Options reviewed",
-          "value": "4",
-          "detail": "Two light, one dark, one mixed"
-        },
-        {
-          "label": "Page weight",
-          "value": "212 KB",
-          "detail": "Down from 1.4 MB on the current site",
-          "tone": "success"
-        },
-        {
-          "label": "Open questions",
-          "value": "6",
-          "detail": "Three need a decision this week",
-          "tone": "warning"
-        },
-        {
-          "label": "Est. build time",
-          "value": "3 wk",
-          "detail": "For the chosen direction"
-        }
-      ]
-    },
-    {
-      "type": "callout",
-      "id": "callouts",
-      "eyebrow": "Callouts",
-      "title": "Callouts and alerts",
-      "text": "Four tones: info, success, warning and danger. Use `lead` for the bold opening phrase.",
-      "tone": "success",
-      "lead": "Success:",
-      "toc": true
-    },
-    {
-      "type": "table",
-      "id": "vendors",
-      "eyebrow": "Data table",
-      "nav": "Table",
-      "title": "Sortable and filterable table",
-      "text": "Example data. Click a column header to sort. Type to filter rows. Use the dropdown to filter by region. Cells can be links, pills or plain text.",
-      "columns": [
-        "Vendor",
-        "Region",
-        {
-          "label": "Monthly price",
-          "align": "end"
-        },
-        {
-          "label": "Uptime",
-          "align": "end"
-        },
-        "Status",
-        "Notes"
-      ],
-      "align": [
-        "start",
-        "start",
-        "end",
-        "end",
-        "start",
-        "start"
-      ],
-      "filter": true,
-      "filters": [
-        "Region"
-      ],
-      "emphasis": [],
-      "rows": [
-        [
-          {
-            "text": "Northwind Hosting",
-            "href": "https://example.com/northwind"
-          },
-          "US East",
-          "$429",
-          "99.99%",
-          {
-            "text": "Recommended",
-            "tone": "success"
-          },
-          "Setup fee waived"
-        ],
-        [
-          "Contoso Rack",
-          "US East",
-          "$499",
-          "99.95%",
-          {
-            "text": "Shortlist",
-            "tone": "info"
-          },
-          "3-year term"
-        ],
-        [
-          "Fabrikam Colo",
-          "US West",
-          "$454",
-          "99.90%",
-          {
-            "text": "Shortlist",
-            "tone": "info"
-          },
-          "1-year term"
-        ],
-        [
-          "Globex Data",
-          "EU",
-          "$610",
-          "99.99%",
-          {
-            "text": "Check power",
-            "tone": "warning"
-          },
-          "Voltage not stated"
-        ],
-        [
-          "Initech Cloud",
-          "EU",
-          "$388",
-          "99.50%",
-          {
-            "text": "Rejected",
-            "tone": "danger"
-          },
-          "Uptime below target"
-        ],
-        [
-          "Umbrella Racks",
-          "US West",
-          "$1,009",
-          "99.99%",
-          {
-            "text": "Too large",
-            "tone": "warning"
-          },
-          "Full rack only"
-        ]
-      ],
-      "caption": "Numeric columns sort as numbers; the $ and % signs are ignored."
-    },
-    {
-      "type": "grid",
-      "id": "charts",
-      "eyebrow": "Charts",
-      "nav": "Charts",
-      "title": "Bar and donut charts",
-      "text": "Example data. Charts are drawn at build time as plain SVG or CSS. No libraries.",
-      "columns": 2,
-      "sections": [
-        {
-          "type": "chart",
-          "kind": "bar",
-          "title": "Average monthly savings",
-          "data": [
-            {
-              "label": "Option A",
-              "value": 38,
-              "display": "$38"
-            },
-            {
-              "label": "Option B",
-              "value": 24,
-              "display": "$24"
-            },
-            {
-              "label": "Option C",
-              "value": 51,
-              "display": "$51"
-            },
-            {
-              "label": "Option D",
-              "value": -6,
-              "display": "-$6"
-            }
-          ],
-          "emphasis": 2,
-          "caption": "kind: bar. emphasis highlights one row."
-        },
-        {
-          "type": "chart",
-          "kind": "donut",
-          "title": "Where the budget goes",
-          "data": [
-            {
-              "label": "Design",
-              "value": 42000
-            },
-            {
-              "label": "Engineering",
-              "value": 88000
-            },
-            {
-              "label": "Content",
-              "value": 18000
-            },
-            {
-              "label": "Hosting",
-              "value": 9000
-            }
-          ],
-          "prefix": "$",
-          "center": "$157k",
-          "caption": "kind: donut (pie)."
-        }
-      ]
-    },
-    {
-      "type": "grid",
-      "id": "charts2",
-      "eyebrow": "Charts",
-      "title": "Column, line and area charts",
-      "text": "Example data.",
-      "columns": 2,
-      "sections": [
-        {
-          "type": "chart",
-          "kind": "column",
-          "title": "Signups per week",
-          "data": [
-            {
-              "label": "W1",
-              "value": 120
-            },
-            {
-              "label": "W2",
-              "value": 180
-            },
-            {
-              "label": "W3",
-              "value": 150
-            },
-            {
-              "label": "W4",
-              "value": 260
-            },
-            {
-              "label": "W5",
-              "value": 310
-            },
-            {
-              "label": "W6",
-              "value": 280
-            }
-          ],
-          "emphasis": 4,
-          "caption": "kind: column."
-        },
-        {
-          "type": "chart",
-          "kind": "line",
-          "title": "Page speed score by option",
-          "x": [
-            "Jan",
-            "Feb",
-            "Mar",
-            "Apr",
-            "May",
-            "Jun"
-          ],
-          "series": [
-            {
-              "name": "Option A",
-              "values": [
-                62,
-                68,
-                74,
-                81,
-                84,
-                90
-              ]
-            },
-            {
-              "name": "Option C",
-              "values": [
-                55,
-                59,
-                70,
-                72,
-                79,
-                86
-              ]
-            }
-          ],
-          "caption": "kind: line, two series."
-        },
-        {
-          "type": "chart",
-          "kind": "area",
-          "title": "Cumulative page views (thousands)",
-          "x": [
-            "Mon",
-            "Tue",
-            "Wed",
-            "Thu",
-            "Fri",
-            "Sat",
-            "Sun"
-          ],
-          "series": [
-            {
-              "name": "Views",
-              "values": [
-                12,
-                31,
-                55,
-                70,
-                98,
-                112,
-                130
-              ]
-            }
-          ],
-          "suffix": "k",
-          "caption": "kind: area."
-        },
-        {
-          "type": "chart",
-          "kind": "column",
-          "title": "Grouped columns",
-          "x": [
-            "Q1",
-            "Q2",
-            "Q3",
-            "Q4"
-          ],
-          "series": [
-            {
-              "name": "2025",
-              "values": [
-                40,
-                55,
-                48,
-                70
-              ]
-            },
-            {
-              "name": "2026",
-              "values": [
-                52,
-                63,
-                71,
-                90
-              ]
-            }
-          ],
-          "caption": "kind: column with several series."
-        }
-      ]
-    },
-    {
-      "type": "matrix",
-      "id": "compare",
-      "eyebrow": "Comparison",
-      "nav": "Comparison",
-      "title": "Which elements each option uses",
-      "text": "Text cells show a value; true shows a dot, false shows a dash.",
-      "item_label": "Option",
-      "columns": [
-        "Mode",
-        "Hero",
-        "Ruled lines",
-        "Isometric art",
-        "Pricing table"
-      ],
-      "rows": [
-        {
-          "number": "01",
-          "item": "Option A",
-          "href": "#item-01",
-          "values": [
-            "Light",
-            "Question headline",
-            true,
-            true,
-            false
-          ]
-        },
-        {
-          "number": "02",
-          "item": "Option B",
-          "href": "#item-02",
-          "values": [
-            "Light",
-            "Full-bleed scene",
-            true,
-            true,
-            true
-          ]
-        },
-        {
-          "number": "03",
-          "item": "Option C",
-          "href": "#item-03",
-          "values": [
-            "Dark",
-            "Centered product UI",
-            true,
-            false,
-            true
-          ]
-        },
-        {
-          "number": "04",
-          "item": "Option D",
-          "href": "#item-04",
-          "values": [
-            "Light",
-            "Split",
-            false,
-            true,
-            false
-          ]
-        }
-      ]
-    },
-    {
-      "type": "cards",
-      "id": "options",
-      "eyebrow": "All options",
-      "nav": "All options",
-      "title": "The four options",
-      "columns": 2,
-      "ratio": "16/10",
-      "cta": "Open",
-      "items": [
-        {
-          "number": "01",
-          "name": "Option A",
-          "note": "Closest to the reference site. Hairline rails and a line-art stack.",
-          "image": "assets/example/option-a.svg",
-          "href": "assets/example/option-a.svg",
-          "accent": "#1f4fff",
-          "tags": [
-            "Light",
-            "Rails",
-            "Line art"
-          ],
-          "links": [
-            {
-              "label": "Live demo",
-              "href": "assets/example/live-demo.html"
-            }
-          ]
-        },
-        {
-          "number": "02",
-          "name": "Option B",
-          "note": "Bold black rules with one orange signal color.",
-          "image": "assets/example/option-b.svg",
-          "href": "assets/example/option-b.svg",
-          "accent": "#ff4f12",
-          "tags": [
-            "Light",
-            "Heavy rules",
-            "Blocks"
-          ]
-        },
-        {
-          "number": "03",
-          "name": "Option C",
-          "note": "Dark, premium, product UI as the hero.",
-          "image": "assets/example/option-c.svg",
-          "href": "assets/example/option-c.svg",
-          "accent": "#0b0d12",
-          "tags": [
-            "Dark",
-            "Glass"
-          ],
-          "links": [
-            {
-              "label": "Mobile view",
-              "href": "assets/example/option-c.svg"
-            }
-          ]
-        },
-        {
-          "number": "04",
-          "name": "Option D",
-          "note": "Tells the product story with a flow graphic.",
-          "image": "assets/example/option-d.svg",
-          "href": "assets/example/option-d.svg",
-          "accent": "#00a35c",
-          "tags": [
-            "Light",
-            "Flow"
-          ]
-        }
-      ]
-    },
-    {
-      "type": "grid",
-      "id": "details",
-      "eyebrow": "Details",
-      "nav": false,
-      "title": "Properties and status rows",
-      "text": "Example data.",
-      "columns": 2,
-      "sections": [
-        {
-          "type": "properties",
-          "title": "Option A at a glance",
-          "items": [
-            {
-              "label": "Mode",
-              "value": "Light"
-            },
-            {
-              "label": "Accent",
-              "value": "#1f4fff"
-            },
-            {
-              "label": "Status",
-              "value": "Recommended",
-              "tone": "success"
-            },
-            {
-              "label": "Owner",
-              "value": "Design team"
-            },
-            {
-              "label": "Risk",
-              "value": "Low",
-              "tone": "info"
-            },
-            {
-              "label": "Next review",
-              "value": "Dec 20"
-            }
-          ],
-          "columns": 1
-        },
-        {
-          "type": "rows",
-          "title": "Review checklist status",
-          "items": [
-            {
-              "title": "Brand colors",
-              "meta": "Dec 14",
-              "status": {
-                "label": "Done",
-                "tone": "success"
-              }
-            },
-            {
-              "title": "Mobile layout",
-              "meta": "Dec 15",
-              "detail": "Hero wraps at 360 px",
-              "status": {
-                "label": "In review",
-                "tone": "warning"
-              }
-            },
-            {
-              "title": "Pricing table",
-              "meta": "Dec 18",
-              "status": {
-                "label": "Blocked",
-                "tone": "danger"
-              }
-            },
-            {
-              "title": "Legal copy",
-              "meta": "Dec 19",
-              "status": {
-                "label": "Queued",
-                "tone": "info"
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "timeline",
-      "id": "timeline",
-      "eyebrow": "Timeline",
-      "nav": false,
-      "title": "Plan and milestones",
-      "text": "Example data. Bars take ISO dates; an item with only a start date becomes a milestone. `today` draws the dashed marker.",
-      "today": "2026-12-16",
-      "items": [
-        {
-          "label": "Discovery",
-          "start": "2026-12-01",
-          "end": "2026-12-12",
-          "tone": "success",
-          "detail": "Interviews"
-        },
-        {
-          "label": "Concept round",
-          "start": "2026-12-08",
-          "end": "2026-12-19",
-          "tone": "accent"
-        },
-        {
-          "label": "Review with team",
-          "start": "2026-12-20",
-          "tone": "warning"
-        },
-        {
-          "label": "Build",
-          "start": "2026-12-22",
-          "end": "2027-01-23",
-          "tone": "accent"
-        },
-        {
-          "label": "Launch",
-          "start": "2027-01-26",
-          "tone": "danger"
-        }
-      ]
-    },
-    {
-      "type": "diagram",
-      "id": "flow",
-      "eyebrow": "Diagram",
-      "nav": false,
-      "title": "How a change reaches the site",
-      "text": "Example data. Nodes lay out automatically from the edges; `direction` is horizontal or vertical. Node kinds: default, terminal, decision, person, accent.",
-      "direction": "horizontal",
-      "nodes": [
-        {
-          "id": "edit",
-          "label": "Edit content.json",
-          "detail": "Add images to assets/",
-          "kind": "terminal"
-        },
-        {
-          "id": "push",
-          "label": "Push to main",
-          "detail": "git push"
-        },
-        {
-          "id": "ok",
-          "label": "Build passes?",
-          "detail": "python3 build.py",
-          "kind": "decision"
-        },
-        {
-          "id": "fix",
-          "label": "Fix the error",
-          "detail": "Message names the section",
-          "kind": "person"
-        },
-        {
-          "id": "live",
-          "label": "Live on Pages",
-          "detail": "github.io link to share",
-          "kind": "accent"
-        }
-      ],
-      "edges": [
-        {
-          "from": "edit",
-          "to": "push"
-        },
-        {
-          "from": "push",
-          "to": "ok"
-        },
-        {
-          "from": "ok",
-          "to": "live",
-          "label": "yes"
-        },
-        {
-          "from": "ok",
-          "to": "fix",
-          "label": "no"
-        }
-      ]
-    },
-    {
-      "type": "steps",
-      "id": "steps",
-      "eyebrow": "Steps",
-      "nav": false,
-      "title": "Numbered steps",
-      "text": "Steps take a title and optional detail.",
-      "items": [
-        {
-          "title": "Create a repo from the template",
-          "detail": "Use **Use this template**, public visibility."
-        },
-        {
-          "title": "Edit content.json",
-          "detail": "Start by deleting the sections you don't need."
-        },
-        {
-          "title": "Add your images to assets/",
-          "detail": "Reference them as `assets/your-file.png`."
-        },
-        {
-          "title": "Push and share the link"
-        }
-      ]
-    },
-    {
-      "type": "grid",
-      "id": "lists",
-      "eyebrow": "Lists",
-      "nav": false,
-      "title": "Bullet, numbered and checklist",
-      "columns": 3,
-      "sections": [
-        {
-          "type": "list",
-          "style": "bullet",
-          "title": "Bullets",
-          "items": [
-            "Hero copy is final",
-            "Prices come from the live site",
-            "Logos are placeholders"
-          ]
-        },
-        {
-          "type": "list",
-          "style": "number",
-          "title": "Numbered",
-          "items": [
-            "Pick a hero",
-            "Pick a line style",
-            "Pick a palette"
-          ]
-        },
-        {
-          "type": "list",
-          "style": "check",
-          "title": "Checklist (clickable)",
-          "items": [
-            {
-              "text": "Brand colors approved",
-              "done": true
-            },
-            {
-              "text": "Mobile layout checked",
-              "done": true
-            },
-            {
-              "text": "Legal copy reviewed",
-              "done": false
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "proscons",
-      "id": "proscons",
-      "eyebrow": "Pros and cons",
-      "nav": false,
-      "title": "Option C: dark and premium",
-      "pros_heading": "For",
-      "cons_heading": "Against",
-      "pros": [
-        "Feels like a developer product",
-        "Product UI stands out on black",
-        "Fewer competing accent colors"
-      ],
-      "cons": [
-        "Harder to print",
-        "Needs new brand photography",
-        "Lower contrast for long text if rushed"
-      ]
-    },
-    {
-      "type": "code",
-      "id": "code",
-      "eyebrow": "Code",
-      "nav": false,
-      "title": "Code block with copy button",
-      "filename": "content.json",
-      "language": "json",
-      "code": "{\n  \"type\": \"metrics\",\n  \"items\": [\n    { \"label\": \"Open questions\", \"value\": \"6\", \"tone\": \"warning\" }\n  ]\n}",
-      "caption": "Any text works: shell commands, SQL, config, logs."
-    },
-    {
-      "type": "media",
-      "id": "media",
-      "eyebrow": "Media",
-      "nav": false,
-      "title": "Image and video gallery",
-      "text": "One image, or `items` for a gallery. Video files (.mp4, .webm) get playback controls.",
-      "columns": 3,
-      "ratio": "16/10",
-      "items": [
-        {
-          "src": "assets/example/option-a.svg",
-          "alt": "Option A placeholder",
-          "caption": "Option A hero",
-          "href": "assets/example/option-a.svg"
-        },
-        {
-          "src": "assets/example/option-b.svg",
-          "alt": "Option B placeholder",
-          "caption": "Option B hero"
-        },
-        {
-          "src": "assets/example/clip.mp4",
-          "caption": "Example video clip",
-          "type": "video"
-        }
-      ]
-    },
-    {
-      "type": "embed",
-      "id": "live",
-      "eyebrow": "Live HTML",
-      "nav": "Live",
-      "title": "An embedded live page",
-      "text": "Point src at any HTML file in assets/ or any public URL that allows embedding.",
-      "src": "assets/example/live-demo.html",
-      "height": 420,
-      "caption": "assets/example/live-demo.html"
-    },
-    {
-      "type": "accordion",
-      "id": "faq",
-      "eyebrow": "FAQ",
-      "nav": "FAQ",
-      "title": "Questions and answers",
-      "items": [
-        {
-          "q": "Can anyone with the link open this?",
-          "a": "Yes. There is no login. Pages carry noindex and `robots.txt` blocks crawlers, but the link is not secret.",
-          "open": true
-        },
-        {
-          "q": "Why must the repo be public?",
-          "a": "GitHub Pages only works on public repositories on the current plan."
-        },
-        {
-          "q": "Can I add my own section type?",
-          "a": [
-            "Add a function to `build.py` and register it in `RENDER`.",
-            "It must return an HTML string."
-          ]
-        }
-      ]
-    },
-    {
-      "type": "links",
-      "id": "links",
-      "eyebrow": "Links",
-      "nav": false,
-      "title": "Link cards",
-      "columns": 3,
-      "items": [
-        {
-          "title": "Design brief (example)",
-          "site": "Notion",
-          "date": "Dec 4, 2026",
-          "href": "https://example.com/brief"
-        },
-        {
-          "title": "Reference site",
-          "site": "example.com",
-          "note": "Hairline rules and mono labels.",
-          "href": "https://example.com/reference"
-        },
-        {
-          "title": "Analytics export",
-          "site": "Sheets",
-          "date": "Dec 10, 2026",
-          "href": "https://example.com/export"
-        }
-      ]
-    },
-    {
-      "type": "links",
-      "id": "sources",
-      "eyebrow": "Sources",
-      "nav": false,
-      "title": "Sources and footnotes",
-      "style": "list",
-      "items": [
-        {
-          "title": "Vendor pricing page, Northwind (example)",
-          "site": "example.com",
-          "date": "retrieved Dec 14, 2026",
-          "href": "https://example.com/northwind"
-        },
-        {
-          "title": "Uptime report Q3 (example)",
-          "site": "example.com",
-          "date": "retrieved Dec 14, 2026",
-          "href": "https://example.com/uptime"
+          "title": "Prepared by",
+          "text": "Enterprise Intake"
         }
       ]
     },
     {
       "type": "text",
-      "id": "next",
-      "eyebrow": "Next steps",
-      "nav": false,
-      "title": "What happens next",
+      "id": "summary",
+      "eyebrow": "Overview",
+      "title": "Executive summary",
       "paragraphs": [
-        "Reply in the thread with the numbers you like. We will combine them into one direction for the next round."
-      ],
-      "bullets": [
-        "Pick a hero",
-        "Pick a line style",
-        "Flag anything that feels off-brand"
+        "Today, support tickets on the Enterprise catalog are picked up every 5 minutes by the `supportTicketAiAutomationScan` job. The scanner claims each `new`, unclaimed ticket, creates an Enterprise cloud agent named `Support · <last 6 of record id> · <issue>`, and runs the autonomous v3 workflow on the gpu-server with Qwen 4. This proposal keeps that route exactly as it is and adds a second route that hands the same work to a Grokbot running on a teammate's computer, reached through Remote UI.",
+        "**1. AI record naming (platform).** Enterprise already has AI naming, but only as a suggestion inside the details flyout while a person edits a record (`isAutomaticallyNamed`, enabled on Opportunities and Sales Targets). It never runs for records created by Report an Issue, the API, imports or sync. The proposal adds two model options, **AI rename on creation** and **AI rename on change**, both defaulting to `false`, enforced on the server for every write path. Support Tickets get rename on creation `true` and rename on change `false`.",
+        "**2. Routing setting.** A new account-scoped setting on the Enterprise account, `supportTicketAiRoute`, with values `gpu_qwen4` (default, current behavior) and `grokbot_remote_ui`. On the Grokbot route, the ticket goes to the Remote UI user whose computer is connected and who has the lowest usage percent.",
+        "**3. Ticket bot lifecycle.** Once the ticket exists, has its `T-####` number and its AI name, Enterprise asks Remote UI to create a bot titled `ENT - [ticket number] - [ticket name]` on the chosen user's computer. The bot works the ticket with the same autonomous workflow and reports progress back to the ticket. When the ticket is closed, the bot is deleted; if that computer is offline at close time, the delete is queued and retried."
       ]
+    },
+    {
+      "type": "metrics",
+      "items": [
+        {
+          "label": "Existing AI naming",
+          "value": "Flyout only",
+          "detail": "`isAutomaticallyNamed` on 2 models",
+          "tone": "warning"
+        },
+        {
+          "label": "Current scan cadence",
+          "value": "Every 5 min",
+          "detail": "`supportTicketAiAutomationScan`"
+        },
+        {
+          "label": "Remote UI: connected status",
+          "value": "Available",
+          "detail": "`device_connected` per person",
+          "tone": "success"
+        },
+        {
+          "label": "Remote UI: usage percent",
+          "value": "Available",
+          "detail": "Per person, own seat only via API",
+          "tone": "success"
+        },
+        {
+          "label": "Remote UI: delete bot",
+          "value": "Available",
+          "detail": "Real delete, 3 per hour per Mac",
+          "tone": "success"
+        },
+        {
+          "label": "Remote UI: create bot",
+          "value": "Missing",
+          "detail": "Needs a new helper action",
+          "tone": "danger"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "id": "findings",
+      "eyebrow": "Research",
+      "title": "What exists today vs. what is new",
+      "text": "From a read-only review of the deployed Enterprise `dev` code and the Remote UI and helper repositories.",
+      "columns": [
+        "Area",
+        "Exists today",
+        "Needed for this proposal"
+      ],
+      "rows": [
+        [
+          "AI record naming",
+          "`RecordNameService.suggestName` builds a prompt from the record's fields, tries up to 5 credential-valid AI models, normalizes the result (max 12 words, rejects ids and slugs) and falls back to `New <model>`. The UI hook `useAutomaticRecordNaming` calls `/api/ai/records/suggest-name` from the details flyout when the model has `isAutomaticallyNamed: true`.",
+          "Server-side enforcement on create and update for any write path, driven by two new model options."
+        ],
+        [
+          "Model options",
+          "Model-level flags such as `isAutomaticallyNamed`, `hideFlyoutTitle` and `avatarEnabled` are stored on the model document and exposed by the data module's model catalog. `isAutomaticallyNamed` is set by migrations and is not a field on the Models admin screen.",
+          "Two boolean model options, default `false`, plus controls on the Models admin details screen."
+        ],
+        [
+          "Record lifecycle",
+          "Every write through the data client publishes `record:inserted`, `record:updated` and `record:deleted` events (avatar generation and webhooks already subscribe). Direct database writes skip these events.",
+          "A naming listener, plus a routing ledger written from the same events."
+        ],
+        [
+          "Ticket number",
+          "`ticketId` is auto-generated on insert as `T-` plus a 4-digit sequence, and is never renumbered on update.",
+          "Nothing new. The bot title uses `ticketId`."
+        ],
+        [
+          "Ticket name",
+          "Report an Issue sets `name` to `Issue on <screen>` (for example `Issue on Home`). The ticket `key` is derived from the name at creation.",
+          "AI rename after creation. Duplicate detection must keep using the original reported title."
+        ],
+        [
+          "Ticket statuses",
+          "`draft-pending`, `new`, `assigned`, `on_hold`, `resolved`, `closed`. **Mark resolved** sets `resolved`.",
+          "A clear definition of \"closed\" for bot deletion (see open decisions)."
+        ],
+        [
+          "Current AI route",
+          "Scanner claims `new` unclaimed tickets, assigns them to the `support-ai-automation` service user, sets `assigned` and `aiWorkflowState: queued`, creates an `aiAgents` row on the gpu-server cloud environment with Qwen 4, and runs the v3 workflow. Automations are disabled on production by policy.",
+          "A route switch before claiming, and a dispatcher for the Grokbot route."
+        ],
+        [
+          "Account settings",
+          "Account-scoped `settings` records already hold support-related mobile options such as `mobileQaDesktopEnabled`.",
+          "One new select field, `supportTicketAiRoute`, on the Enterprise account settings."
+        ],
+        [
+          "Remote UI presence",
+          "`GET /api/people` returns `device_connected` per person, based on the bound computer's helper connection.",
+          "A service-level view that also includes usage, for the Enterprise dispatcher."
+        ],
+        [
+          "Remote UI usage",
+          "Usage percent per person is pushed to the hub several times a day. `GET /api/usage` returns only the caller's own seat, and readings older than 12 hours are marked stale.",
+          "A service endpoint that returns usage for all eligible people."
+        ],
+        [
+          "Remote UI messaging",
+          "Prompts can be sent to a bot on a bound computer (`POST /api/chats/send`), and box bots can send end-to-end encrypted peer messages to a person's bot.",
+          "A service identity for Enterprise, and a way to read the bot's progress."
+        ],
+        [
+          "Remote UI bot delete",
+          "`POST /api/bots/delete` performs a real delete through the Mac app, limited to 3 per hour per Mac, and refuses working, team or main bots.",
+          "A service delete that can queue while the computer is offline, with a higher limit for ticket bots."
+        ],
+        [
+          "Remote UI bot create",
+          "No create-bot endpoint or helper action. Helper actions today: open, send, press, scroll, refresh, file fetch, send images, pin, hide, delete.",
+          "**New:** a create-bot action in the helper and a hub endpoint."
+        ]
+      ]
+    },
+    {
+      "type": "diagram",
+      "id": "flow",
+      "eyebrow": "Architecture",
+      "title": "End-to-end flow",
+      "direction": "vertical",
+      "text": "The ticket is always created and numbered first. AI naming runs next, and only then does routing choose a destination.",
+      "nodes": [
+        {
+          "id": "report",
+          "label": "Report an Issue",
+          "detail": "Ticket saved on the Enterprise catalog, `ticketId` = `T-####`",
+          "kind": "person"
+        },
+        {
+          "id": "rename",
+          "label": "AI rename on creation",
+          "detail": "Support Tickets: on. Short descriptive name replaces `Issue on <screen>`",
+          "kind": "accent"
+        },
+        {
+          "id": "route",
+          "label": "Read `supportTicketAiRoute`",
+          "detail": "Enterprise account setting",
+          "kind": "decision"
+        },
+        {
+          "id": "gpu",
+          "label": "Route A: gpu-server / Qwen 4",
+          "detail": "Existing scanner and cloud agent, unchanged"
+        },
+        {
+          "id": "pick",
+          "label": "Route B: pick Remote UI user",
+          "detail": "Computer connected, lowest usage %, tie-break rules",
+          "kind": "accent"
+        },
+        {
+          "id": "create",
+          "label": "Create bot",
+          "detail": "`ENT - T-0123 - <ticket name>` on that user's computer",
+          "kind": "accent"
+        },
+        {
+          "id": "work",
+          "label": "Bot resolves ticket",
+          "detail": "Same v3 workflow; progress written back to ticket notes and `aiWorkflowState`"
+        },
+        {
+          "id": "closed",
+          "label": "Ticket closed",
+          "detail": "By a person (or per agreed rule)",
+          "kind": "decision"
+        },
+        {
+          "id": "delete",
+          "label": "Delete bot",
+          "detail": "Immediately, or queued until the computer reconnects",
+          "kind": "terminal"
+        }
+      ],
+      "edges": [
+        {
+          "from": "report",
+          "to": "rename"
+        },
+        {
+          "from": "rename",
+          "to": "route"
+        },
+        {
+          "from": "route",
+          "to": "gpu",
+          "label": "gpu_qwen4"
+        },
+        {
+          "from": "route",
+          "to": "pick",
+          "label": "grokbot_remote_ui"
+        },
+        {
+          "from": "pick",
+          "to": "create"
+        },
+        {
+          "from": "create",
+          "to": "work"
+        },
+        {
+          "from": "work",
+          "to": "closed"
+        },
+        {
+          "from": "closed",
+          "to": "delete"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "naming",
+      "eyebrow": "Part 1",
+      "title": "Platform feature: AI record naming on any model",
+      "paragraphs": [
+        "Chris recalled that AI renaming might already exist, and it does, in a limited form. The existing feature is a **client-side suggestion**: when a model has `isAutomaticallyNamed: true`, the details flyout asks the AI for a name as the user edits fields (650 ms debounce), and fills the name field unless the user typed a name manually. It only helps someone filling in a form in the browser. Tickets created by Report an Issue on web or mobile, by the API, by imports or by sync never pass through that flyout, which is why tickets keep names like `Issue on Home`.",
+        "The proposal generalizes this into a **server-side model option** that works for every model and every write path, and reuses the existing `RecordNameService` for prompt building, model selection, normalization and fallback."
+      ]
+    },
+    {
+      "type": "table",
+      "title": "New model options",
+      "columns": [
+        "Model option",
+        "Type",
+        "Default",
+        "Behavior",
+        "Support Tickets"
+      ],
+      "rows": [
+        [
+          "`aiRenameOnCreate`",
+          "boolean",
+          "`false`",
+          "After a record is inserted, generate a short descriptive name from the record's fields and overwrite the name field.",
+          {
+            "text": "`true`",
+            "tone": "success"
+          }
+        ],
+        [
+          "`aiRenameOnChange`",
+          "boolean",
+          "`false`",
+          "After a record is updated and one of its naming fields changed, regenerate the name.",
+          {
+            "text": "`false`",
+            "tone": "info"
+          }
+        ],
+        [
+          "`isAutomaticallyNamed` (existing)",
+          "boolean",
+          "`false`",
+          "Unchanged: flyout suggestion while a person edits. Can stay on alongside the new options.",
+          "Not required"
+        ]
+      ]
+    },
+    {
+      "type": "steps",
+      "title": "How server-side naming runs",
+      "items": [
+        {
+          "title": "Record is written",
+          "detail": "The data client publishes `record:inserted` or `record:updated`. The naming listener checks the model's options for that collection."
+        },
+        {
+          "title": "Decide whether to rename",
+          "detail": "On insert: rename if `aiRenameOnCreate`. On update: rename if `aiRenameOnChange` and at least one field other than the name changed. A manual edit of the name itself is never overwritten by the change trigger."
+        },
+        {
+          "title": "Generate the name",
+          "detail": "`RecordNameService.suggestName` with the saved record and model fields. For tickets, the prompt also sees the issue description, reported screen, module and feature, and is told to describe the problem, not the screen."
+        },
+        {
+          "title": "Apply with a guard",
+          "detail": "Write the new name only if the current name still equals the name seen when naming started, so a person's edit during the AI call is kept. Record `nameSource: ai` and `originalName` for traceability."
+        },
+        {
+          "title": "Time out safely",
+          "detail": "Hard timeout (proposed 15 seconds). On timeout, AI error or fallback result, keep the existing name and continue. Naming never blocks saving and never blocks routing."
+        },
+        {
+          "title": "Signal readiness",
+          "detail": "Set `aiNamingState` to `done`, `skipped` or `failed`. Routing waits for a terminal naming state, or for the timeout, so the bot title uses the AI name."
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "lead": "Duplicate detection:",
+      "text": "Report an Issue deduplicates within 24 hours by reported title, description and source tenant, and the ticket `key` is derived from the name. AI names vary between runs, so dedupe must keep comparing the **original reported title** (`originalName`), not the AI name. Renaming must not regenerate `key`."
+    },
+    {
+      "type": "list",
+      "style": "bullet",
+      "title": "Naming edge cases",
+      "items": [
+        "**Synced copies.** A ticket synced from the other environment arrives as an insert. Skip renaming when the record carries a sync marker or `externalId`, so the name chosen in the source environment is kept and sync does not loop.",
+        "**Imports and bulk writes.** Apply the same rules, with a concurrency limit so a bulk import cannot flood the AI provider.",
+        "**Name collisions.** Two tickets can get the same AI name. That is fine: `ticketId` stays unique and is what the bot title leads with.",
+        "**Attachments.** Screenshots are not sent to the naming model in v1; text fields are enough. Image-aware naming can come later.",
+        "**Permissions.** The rename runs as the system, writes only the name and naming metadata, and appears in record history as an AI rename."
+      ]
+    },
+    {
+      "type": "text",
+      "id": "routing",
+      "eyebrow": "Part 2",
+      "title": "Support system routing setting",
+      "paragraphs": [
+        "Add `supportTicketAiRoute` to the **account-scoped settings record** of the Enterprise account, next to the existing account settings such as the QA desktop options. It is a select with two values, shown in the support system settings for Enterprise admins."
+      ]
+    },
+    {
+      "type": "table",
+      "columns": [
+        "Value",
+        "Label",
+        "Behavior"
+      ],
+      "rows": [
+        [
+          {
+            "text": "`gpu_qwen4`",
+            "tone": "info"
+          },
+          "gpu-server / Qwen 4 (default)",
+          "Current behavior. The scanner claims tickets and runs Enterprise cloud agents on the gpu-server."
+        ],
+        [
+          {
+            "text": "`grokbot_remote_ui`",
+            "tone": "accent"
+          },
+          "Grokbot via Remote UI",
+          "The scanner does not start Qwen agents. The Grokbot dispatcher routes each ready ticket to a Remote UI user."
+        ]
+      ]
+    },
+    {
+      "type": "list",
+      "style": "bullet",
+      "title": "Routing rules",
+      "items": [
+        "**Where it applies.** Only on the Enterprise catalog account, where Report an Issue tickets land. Other tenants are unaffected.",
+        "**When it is read.** At dispatch time for each ticket, so changing the setting affects tickets not yet dispatched. Tickets already claimed keep their route.",
+        "**Eligibility for the Grokbot route.** The person is a Remote UI user, can drive a computer, and that computer's helper is connected (`device_connected`). Optionally also require the computer to be unlocked and remote control enabled.",
+        "**Selection.** Among eligible users, pick the lowest usage percent. Ties go to the user with fewer active ticket bots, then to a stable rotation.",
+        "**Stale or missing usage.** A reading older than 12 hours is stale. Proposed: rank stale or missing readings after fresh ones, and never treat missing usage as 0%.",
+        "**No eligible user.** Keep the ticket queued with a note, and retry on each dispatcher pass. Do not silently fall back to Qwen unless Chris chooses that (open decision).",
+        "**Environment.** Ticket AI automation is disabled on production by policy today, so the first rollout targets dev."
+      ]
+    },
+    {
+      "type": "text",
+      "id": "remoteui",
+      "eyebrow": "Part 3",
+      "title": "Remote UI and computer agent integration",
+      "paragraphs": [
+        "Remote UI already knows which people's computers are connected, stores each person's usage percent, can send a prompt into a bot on a bound computer, and can delete a bot through the Mac app. It **cannot create a bot** today, and its usage and control APIs are scoped to the signed-in person. The integration therefore needs a small, audited **service API** on the Remote UI hub for Enterprise, plus a **create-bot** action in the Mac helper."
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Remote UI integration contract (proposed)",
+      "text": "All calls use a dedicated service credential for Enterprise, stored in the team's credential store, never in code. Every call is audit-logged.",
+      "columns": [
+        "Capability",
+        "Today",
+        "Proposed"
+      ],
+      "rows": [
+        [
+          "List routing candidates",
+          "`GET /api/people` shows `device_connected`; usage is only visible to each person",
+          "`GET /api/service/routing/candidates` returns each person with connected, can act, locked, usage %, usage age and active ticket bot count"
+        ],
+        [
+          "Create bot",
+          "Not available",
+          "`POST /api/service/bots` with `{person, title, idempotency_key, ticket_ref}`. Helper action `create_bot` uses the app's own New bot UI, sets the title, and returns the bot id"
+        ],
+        [
+          "Send instructions",
+          "`POST /api/chats/send` (person login) or peer messages",
+          "`POST /api/service/bots/<id>/messages` sends the kickoff and follow-ups to the ticket bot"
+        ],
+        [
+          "Read progress",
+          "Transcripts readable by the person's own login",
+          "Bot writes progress to the ticket through Enterprise tools; optionally `GET /api/service/bots/<id>/status` for watchdog checks"
+        ],
+        [
+          "Delete bot",
+          "`POST /api/bots/delete`, 3 per hour per Mac, person confirmation",
+          "`POST /api/service/bots/<id>/delete`, queued if the computer is offline, with a separate limit for ticket bots"
+        ],
+        [
+          "Idempotency",
+          "Not applicable",
+          "The hub stores `idempotency_key` → bot id, so a retried create returns the existing bot"
+        ]
+      ]
+    },
+    {
+      "type": "code",
+      "filename": "bot-title.txt",
+      "title": "Bot title format",
+      "code": "ENT - [ticket number] - [name of the support ticket]\n\nExample:\nENT - T-0412 - Home dashboard widgets overlap on mobile"
+    },
+    {
+      "type": "table",
+      "id": "lifecycle",
+      "title": "Ticket bot lifecycle states (Enterprise ledger)",
+      "text": "A new collection, `supportTicketBotRoutes`, holds one row per ticket so routing is idempotent and recoverable.",
+      "columns": [
+        "State",
+        "Meaning",
+        "Next"
+      ],
+      "rows": [
+        [
+          "`pending_naming`",
+          "Ticket created; waiting for AI naming to finish or time out",
+          "`ready`"
+        ],
+        [
+          "`ready`",
+          "Numbered and named; route chosen",
+          "`selecting`"
+        ],
+        [
+          "`selecting`",
+          "Asking Remote UI for candidates",
+          "`creating`, or stay and retry if nobody is eligible"
+        ],
+        [
+          "`creating`",
+          "Create requested with idempotency key = ticket id",
+          "`running`, or `create_failed` then retry"
+        ],
+        [
+          "`running`",
+          "Bot exists and is working; progress lands on the ticket",
+          "`awaiting_close`"
+        ],
+        [
+          "`awaiting_close`",
+          "AI workflow reached `done`; waiting for the ticket to be closed",
+          "`delete_pending`"
+        ],
+        [
+          "`delete_pending`",
+          "Ticket closed; delete requested or queued because the computer is offline",
+          "`deleted`"
+        ],
+        [
+          "`deleted`",
+          "Bot removed; ledger kept for audit",
+          "Terminal"
+        ]
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Data model changes",
+      "columns": [
+        "Where",
+        "Change",
+        "Purpose"
+      ],
+      "rows": [
+        [
+          "Models (any model)",
+          "`aiRenameOnCreate: boolean = false`, `aiRenameOnChange: boolean = false`",
+          "Platform naming options"
+        ],
+        [
+          "Any record (optional)",
+          "`nameSource` (`user` / `ai` / `original`), `originalName`",
+          "Keep the reported title for dedupe and audit"
+        ],
+        [
+          "Support tickets",
+          "`aiNamingState` (`pending` / `done` / `skipped` / `failed`)",
+          "Lets routing wait for the AI name"
+        ],
+        [
+          "Support tickets",
+          "`aiRoute` (`gpu_qwen4` / `grokbot_remote_ui`), `remoteUiPerson`, `remoteUiBotId`, `remoteUiBotTitle`",
+          "Show where the ticket went and link to its bot"
+        ],
+        [
+          "Account settings (Enterprise)",
+          "`supportTicketAiRoute` select, default `gpu_qwen4`",
+          "Routing setting"
+        ],
+        [
+          "New `supportTicketBotRoutes`",
+          "ticket id, `ticketId`, route, person, bot id, state, attempts, last error, timestamps, idempotency key; unique index on ticket id",
+          "Lifecycle ledger, retries and reconciliation"
+        ]
+      ]
+    },
+    {
+      "type": "table",
+      "id": "failures",
+      "eyebrow": "Reliability",
+      "title": "Failure and retry handling",
+      "columns": [
+        "Situation",
+        "Handling"
+      ],
+      "rows": [
+        [
+          "AI naming fails or times out",
+          "Keep the reported name, mark `aiNamingState: failed`, continue routing. Bot title uses the existing name."
+        ],
+        [
+          "No eligible Remote UI user",
+          "Leave the ticket in `selecting`, add a ticket note, retry every dispatcher pass. Alert after a configurable wait (proposed 30 minutes)."
+        ],
+        [
+          "Chosen computer disconnects before the bot is created",
+          "Retry the create with the same idempotency key; if still offline, pick the next eligible user."
+        ],
+        [
+          "Create request times out after the bot was created",
+          "Retry with the same idempotency key. The hub returns the existing bot, so no duplicate is created. The dispatcher also checks for an existing `ENT - T-#### -` bot before creating."
+        ],
+        [
+          "Computer disconnects mid-run",
+          "Keep the same bot and person. When the computer reconnects, send a resume prompt. If it stays offline past a threshold, add a note and flag for a person (reassignment is an open decision)."
+        ],
+        [
+          "Usage changes after assignment",
+          "No effect. Selection happens once per ticket, so bots are not moved between users mid-run."
+        ],
+        [
+          "Bot stops without finishing",
+          "Watchdog checks the ledger and ticket `aiWorkflowState`; sends a continue prompt up to a retry limit, then marks `aiWorkflowState: failed` and notes it on the ticket."
+        ],
+        [
+          "Ticket closed while the computer is offline",
+          "Move to `delete_pending`. A reconciliation job retries deletes when the computer reconnects."
+        ],
+        [
+          "Delete refused because the bot is working",
+          "Retry later. After repeated refusals, send a stop instruction, then delete."
+        ],
+        [
+          "Ticket reopened after the bot was deleted",
+          "Create a new bot with the same title format and link it in the ledger (open decision)."
+        ],
+        [
+          "Route switched while tickets are in flight",
+          "In-flight tickets keep their route; only newly dispatched tickets use the new setting."
+        ]
+      ]
+    },
+    {
+      "type": "steps",
+      "id": "plan",
+      "eyebrow": "Delivery",
+      "title": "Phased build plan",
+      "items": [
+        {
+          "title": "Phase 1: Platform AI naming",
+          "detail": "Add `aiRenameOnCreate` and `aiRenameOnChange` to models, server-side naming listener reusing `RecordNameService`, guards, timeout, `originalName`, sync skip, Models admin controls. Enable Support Tickets with create `true`, change `false`. Ships independently and helps both routes."
+        },
+        {
+          "title": "Phase 2: Routing setting",
+          "detail": "Add `supportTicketAiRoute` to Enterprise account settings and the support settings UI. Scanner reads it; default keeps current behavior. Add the `supportTicketBotRoutes` ledger."
+        },
+        {
+          "title": "Phase 3: Remote UI service API and create-bot",
+          "detail": "Remote UI: service credential, candidates endpoint with usage, idempotent create, send, queued delete. Helper: `create_bot` action through the Mac app UI, shipped through the signed helper update path."
+        },
+        {
+          "title": "Phase 4: Grokbot dispatcher and lifecycle",
+          "detail": "Enterprise dispatcher: select user, create bot, kick off the v3 workflow adapted for Grokbot, track progress, watchdog, delete on close, reconciliation."
+        },
+        {
+          "title": "Phase 5: Dev pilot",
+          "detail": "Switch dev to `grokbot_remote_ui`, run real tickets end to end, check naming quality, routing spread, duplicate protection and cleanup. Switch back instantly if needed."
+        },
+        {
+          "title": "Phase 6: Production decision",
+          "detail": "Decide whether and when production ticket automation is enabled and which route it uses."
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "id": "decisions",
+      "eyebrow": "Sign-off",
+      "title": "Open decisions for Chris",
+      "columns": [
+        "#",
+        "Question",
+        "Proposed default"
+      ],
+      "rows": [
+        [
+          "1",
+          "Does \"closed\" mean status `closed` only, or `resolved` or `closed`? Today **Mark resolved** sets `resolved`.",
+          "Delete when the status becomes `resolved` or `closed`."
+        ],
+        [
+          "2",
+          "Should the Grokbot bot close the ticket itself, or only finish the AI workflow and leave closing to a person, as today?",
+          "Keep today's rule: the bot finishes with `aiWorkflowState: done`; a person closes the ticket."
+        ],
+        [
+          "3",
+          "If no Remote UI user is eligible, wait, or fall back to gpu-server / Qwen 4?",
+          "Wait and retry, with an alert."
+        ],
+        [
+          "4",
+          "What does \"online\" mean beyond the computer being connected: unlocked screen, remote control enabled, helper healthy?",
+          "Connected, can act, and not locked."
+        ],
+        [
+          "5",
+          "Which users are in the routing pool? All Remote UI users with a connected computer, or an allowlist?",
+          "Allowlist on the Enterprise account setting."
+        ],
+        [
+          "6",
+          "How should stale usage readings (older than 12 hours) be treated?",
+          "Rank after fresh readings; missing usage is never treated as 0%."
+        ],
+        [
+          "7",
+          "Should the existing flyout option `isAutomaticallyNamed` stay separate from the two new options?",
+          "Yes, keep it separate so Opportunities and Sales Targets behave as today."
+        ],
+        [
+          "8",
+          "Should a ticket bot be reassigned if its computer stays offline for a long time?",
+          "No automatic reassignment in v1; flag for a person."
+        ],
+        [
+          "9",
+          "Should the bot be deleted or archived when the ticket closes?",
+          "Delete, as requested, with the ledger keeping the audit trail."
+        ],
+        [
+          "10",
+          "Should production use this route, given ticket AI automation is disabled on production today?",
+          "Pilot on dev first."
+        ]
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "lead": "Public page:",
+      "text": "This proposal leaves out credentials, network addresses and private host details on purpose."
     }
   ]
 }
