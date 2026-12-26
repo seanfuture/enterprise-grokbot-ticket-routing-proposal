@@ -46,10 +46,11 @@
       "paragraphs": [
         "Today, support tickets on the Enterprise catalog are picked up every 5 minutes by the `supportTicketAiAutomationScan` job. The scanner claims each `new`, unclaimed ticket, creates an Enterprise cloud agent named `Support · <last 6 of record id> · <issue>`, and runs the autonomous v3 workflow on the gpu-server with Qwen 4. This proposal keeps that route exactly as it is and adds a second route that hands the same work to a Grokbot running on a teammate's computer, reached through Remote UI.",
         "**1. AI record naming (platform).** Enterprise already has AI naming, but only as a suggestion inside the details flyout while a person edits a record (`isAutomaticallyNamed`, enabled on Opportunities and Sales Targets). It never runs for records created by Report an Issue, the API, imports or sync. The proposal adds two model options, **AI rename on creation** and **AI rename on change**, both defaulting to `false`, enforced on the server for every write path. Support Tickets get rename on creation `true` and rename on change `false`. The existing flyout option stays separate from the two new options.",
-        "**2. Routing setting.** A new account-scoped setting on the Enterprise account, `supportTicketAiRoute`, with values `gpu_qwen4` (default, current behavior) and `grokbot_remote_ui`. On the Grokbot route, the ticket goes to the Remote UI user who is online, unlocked and connected to a computer and has the lowest usage percent. Every user in the Remote UI network is eligible automatically. If nobody is eligible, the ticket waits in queue and an alert is sent.",
+        "**2. Routing setting.** A new account-scoped setting on the Enterprise account, `supportTicketAiRoute`, with values `grokbot_remote_ui` and `gpu_qwen4`. Once this proposal is implemented, **Grokbot via Remote UI is the default route**, so every ticket goes to the Remote UI user who is online, unlocked and connected to a computer and has the lowest usage percent. The team can switch the setting to **gpu-server / Qwen 4** at any time. Every user in the Remote UI network is eligible automatically. If nobody is eligible, the ticket waits in queue and an alert is sent.",
         "**3. Ticket bot lifecycle.** Once the ticket exists, has its `T-####` number and its AI name, Enterprise asks Remote UI to create a bot titled `ENT - [ticket number] - [ticket name]` on the chosen user's computer. The bot works the ticket with the same autonomous workflow and reports progress back to the ticket. When the ticket becomes **resolved or closed**, the bot is deleted; if that computer is offline at that moment, the delete is queued and retried on reconnect.",
         "**4. Two-tier approval policy.** Tickets submitted by a user in **Account 1** or **Enterprise** (including tickets Grokbot submits outside the UI, which are logged as a user in one of those accounts) start automatically and are **auto-resolved** when the bot finishes, unless the description says not to auto-resolve. Tickets from **all other accounts (customers)** wait for **human approval before any AI credits or tokens are spent**, including before AI rename, and a human marks them resolved or closed after reviewing the final build.",
-        "**5. Central visibility and reporting.** Enterprise itself is the central record of who is working on what. Every support ticket shows not only the human assignee but the **specific Grokbot** working it, with its stage, latest status note, PR link and last update. Each ticket bot keeps those fields current as it works. Every user account has a central **`Enterprise`** bot that can be asked, at any time, for a live status report or an infographic image, either for that user or across the whole system (see [Central visibility](#visibility))."
+        "**5. Central visibility and reporting.** Enterprise itself is the central record of who is working on what. Every support ticket shows not only the human assignee but the **specific Grokbot** working it, with its stage, latest status note, PR link and last update. Each ticket bot keeps those fields current as it works. Every user account has a central **`Enterprise`** bot that can be asked, at any time, for a live status report or an infographic image, either for that user or across the whole system (see [Central visibility](#visibility)).",
+        "**6. Enterprise Intake submission channel.** Chris can submit any new bug report or feature request directly to the **`Enterprise Intake`** bot, including screenshots. Enterprise Intake automatically creates the Enterprise support ticket through the API, logged under a user in **Account 1** or **Enterprise**, and uploads and attaches any screenshots the same way Report an Issue does. The ticket then follows the standard pipeline: ticket number (`T-####`), AI rename on creation, routing to a Grokbot (`ENT - T-#### - [ticket name]`), live status updates, auto-resolve unless the description opts out, and bot deletion (see [Enterprise Intake channel](#intake))."
       ]
     },
     {
@@ -182,12 +183,12 @@
       "eyebrow": "Architecture",
       "title": "End-to-end flow",
       "direction": "vertical",
-      "text": "The ticket is always created and numbered first. Customer tickets then wait for human approval before any AI is used. AI naming runs before routing. The assigned user and bot are recorded on the ticket, and the bot keeps its status current in Enterprise. The bot is deleted when the ticket becomes resolved or closed.",
+      "text": "Tickets can come from Report an Issue or from the Enterprise Intake bot, which attaches screenshots. The ticket is always created and numbered first. Customer tickets then wait for human approval before any AI is used. AI naming runs before routing, and by default routing goes to Grokbot via Remote UI. The assigned user and bot are recorded on the ticket, and the bot keeps its status current in Enterprise. The bot is deleted when the ticket becomes resolved or closed.",
       "nodes": [
         {
           "id": "report",
           "label": "Ticket created",
-          "detail": "Report an Issue, or Grokbot submitting outside the UI (logged as an Account 1 or Enterprise user). `ticketId` = `T-####`",
+          "detail": "Report an Issue, or the `Enterprise Intake` bot with screenshots (logged as an Account 1 or Enterprise user). `ticketId` = `T-####`",
           "kind": "person"
         },
         {
@@ -211,7 +212,7 @@
         {
           "id": "route",
           "label": "Read `supportTicketAiRoute`",
-          "detail": "Enterprise account setting",
+          "detail": "Enterprise account setting; default: Grokbot via Remote UI",
           "kind": "decision"
         },
         {
@@ -288,12 +289,12 @@
         {
           "from": "route",
           "to": "gpu",
-          "label": "gpu_qwen4"
+          "label": "gpu_qwen4 (switch back)"
         },
         {
           "from": "route",
           "to": "pick",
-          "label": "grokbot_remote_ui"
+          "label": "grokbot_remote_ui (default)"
         },
         {
           "from": "pick",
@@ -435,7 +436,8 @@
       "eyebrow": "Part 2",
       "title": "Support system routing setting",
       "paragraphs": [
-        "Add `supportTicketAiRoute` to the **account-scoped settings record** of the Enterprise account, next to the existing account settings such as the QA desktop options. It is a select with two values, shown in the support system settings for Enterprise admins."
+        "Add `supportTicketAiRoute` to the **account-scoped settings record** of the Enterprise account, next to the existing account settings such as the QA desktop options. It is a select with two values, shown in the support system settings for Enterprise admins.",
+        "Once this proposal is implemented, the default is **Grokbot via Remote UI**. **gpu-server / Qwen 4** stays available in the same setting, so the team can switch back at any time. Changing the setting affects tickets not yet dispatched."
       ]
     },
     {
@@ -448,19 +450,19 @@
       "rows": [
         [
           {
-            "text": "`gpu_qwen4`",
-            "tone": "info"
-          },
-          "gpu-server / Qwen 4 (default)",
-          "Current behavior. The scanner claims tickets and runs Enterprise cloud agents on the gpu-server."
-        ],
-        [
-          {
             "text": "`grokbot_remote_ui`",
             "tone": "accent"
           },
-          "Grokbot via Remote UI",
-          "The scanner does not start Qwen agents. The Grokbot dispatcher routes each ready ticket to a Remote UI user."
+          "Grokbot via Remote UI (default)",
+          "Default once this proposal is implemented. The scanner does not start Qwen agents. The Grokbot dispatcher routes each ready ticket to a Remote UI user."
+        ],
+        [
+          {
+            "text": "`gpu_qwen4`",
+            "tone": "info"
+          },
+          "gpu-server / Qwen 4",
+          "Available to switch back to at any time. The scanner claims tickets and runs Enterprise cloud agents on the gpu-server."
         ]
       ]
     },
@@ -656,8 +658,8 @@
         ],
         [
           "Account settings (Enterprise)",
-          "`supportTicketAiRoute` select, default `gpu_qwen4`",
-          "Routing setting"
+          "`supportTicketAiRoute` select, default `grokbot_remote_ui`",
+          "Routing setting; `gpu_qwen4` remains selectable"
         ],
         [
           "New `supportTicketBotRoutes`",
@@ -666,8 +668,8 @@
         ],
         [
           "Support tickets",
-          "`submitterAccountKey`, `submittedVia` (`ui` / `grokbot`)",
-          "Decide the approval tier; Grokbot submissions outside the UI are logged as an Account 1 or Enterprise user"
+          "`submitterAccountKey`, `submittedVia` (`ui` / `grokbot` / `enterprise_intake`)",
+          "Decide the approval tier; Enterprise Intake and other Grokbot submissions outside the UI are logged as an Account 1 or Enterprise user"
         ]
       ]
     },
@@ -755,7 +757,7 @@
         },
         {
           "title": "Phase 2: Routing setting",
-          "detail": "Add `supportTicketAiRoute` to Enterprise account settings and the support settings UI. Scanner reads it; default keeps current behavior. Add the `supportTicketBotRoutes` ledger. Add the customer start-approval gate and the auto-resolve opt-out."
+          "detail": "Add `supportTicketAiRoute` to Enterprise account settings and the support settings UI. Scanner reads it. Once implemented, the default is `grokbot_remote_ui`, and `gpu_qwen4` stays selectable. Add the `supportTicketBotRoutes` ledger. Add the customer start-approval gate and the auto-resolve opt-out."
         },
         {
           "title": "Phase 3: Remote UI service API and create-bot",
@@ -770,11 +772,15 @@
           "detail": "Add the assigned-bot fields and the \"Assigned bot\" panel on support tickets, the bot status write-back (stage, note, PR link, heartbeat), the read-only `GET /api/support-tickets/active-bot-assignments?scope=user|all` endpoint, and instructions for each account's central `Enterprise` bot to return a status report or infographic image for one user or the whole system."
         },
         {
-          "title": "Phase 6: Dev pilot",
-          "detail": "Pilot on dev first. Switch dev to `grokbot_remote_ui`, run real tickets from internal and customer accounts end to end, and check naming quality, approval gates, routing spread, duplicate protection and cleanup. Switch back instantly if needed."
+          "title": "Phase 6: Enterprise Intake submission channel",
+          "detail": "Let the `Enterprise Intake` bot create support tickets through the API for any bug report or feature request Chris sends it, logged as a user in Account 1 or Enterprise, and upload and attach screenshots the same way Report an Issue does. Enterprise Intake replies with the ticket number and link. The ticket then runs through the standard pipeline."
         },
         {
-          "title": "Phase 7: Production decision",
+          "title": "Phase 7: Dev pilot",
+          "detail": "Pilot on dev first. With `grokbot_remote_ui` as the default on dev, run real tickets from internal and customer accounts end to end, and check naming quality, approval gates, routing spread, duplicate protection and cleanup. Switch back instantly if needed."
+        },
+        {
+          "title": "Phase 8: Production decision",
           "detail": "Only after the dev pilot: decide when production ticket automation is enabled and which route it uses."
         }
       ]
@@ -904,6 +910,44 @@
       ]
     },
     {
+      "type": "text",
+      "id": "intake",
+      "eyebrow": "Part 5",
+      "title": "Enterprise Intake as a ticket submission channel",
+      "paragraphs": [
+        "Added at Chris Engelsma's request on Dec 26, 2026. Chris can send any new bug report or feature request directly to the **`Enterprise Intake`** bot, with screenshots attached, instead of using Report an Issue.",
+        "**Automatic ticket creation.** Every time an issue or feature request is submitted through Enterprise Intake, the bot creates the Enterprise support ticket through the API. The ticket is logged under a user in **Account 1** or **Enterprise**, so it is treated as internal: it skips the customer start gate and auto-resolves when the bot finishes, unless the description explicitly says not to auto-resolve.",
+        "**Screenshots.** Any screenshots attached in the chat are uploaded and attached to the support ticket, matching how Report an Issue attaches screenshots. Enterprise Intake replies with the new ticket number and a link to the ticket.",
+        "**Same pipeline afterwards.** Ticket creation starts the standard server-side pipeline: ticket number (`T-####`), AI rename on creation, routing by default to the least-used online, unlocked, computer-connected Remote UI user's Grokbot (`ENT - T-#### - [ticket name]`), live status updates on the ticket, then auto-resolve and bot deletion when the ticket is resolved or closed."
+      ]
+    },
+    {
+      "type": "steps",
+      "title": "Enterprise Intake submission flow",
+      "items": [
+        {
+          "title": "Chris sends the issue or feature request",
+          "detail": "A message to the `Enterprise Intake` bot describing the bug or feature, optionally with screenshots."
+        },
+        {
+          "title": "Enterprise Intake creates the ticket",
+          "detail": "Through the Enterprise API, logged as a user in Account 1 or Enterprise, with `submittedVia: enterprise_intake`."
+        },
+        {
+          "title": "Screenshots are attached",
+          "detail": "Attached images are uploaded and linked to the ticket, the same way Report an Issue attaches screenshots."
+        },
+        {
+          "title": "Standard pipeline runs",
+          "detail": "`T-####` number, AI rename on creation, default routing to a Grokbot via Remote UI, live status updates, auto-resolve unless opted out, and bot deletion."
+        },
+        {
+          "title": "Confirmation",
+          "detail": "Enterprise Intake replies with the ticket number and link, and later status can be checked through the central `Enterprise` bot."
+        }
+      ]
+    },
+    {
       "type": "table",
       "id": "policy",
       "eyebrow": "Policy",
@@ -925,7 +969,7 @@
         ],
         [
           {
-            "text": "Grokbot submitting outside the UI",
+            "text": "Enterprise Intake, or another Grokbot submitting outside the UI",
             "tone": "success"
           },
           "Logged under Account 1 or Enterprise as a user in either account, so it is treated as internal and proceeds automatically.",
@@ -946,7 +990,7 @@
       "id": "decisions",
       "eyebrow": "Decisions",
       "title": "Finalized decisions",
-      "text": "Decisions 1 to 9 were locked in by Chris Engelsma on Dec 26, 2026. Item 10 is his added requirement from the same day.",
+      "text": "Decisions 1 to 9 were locked in by Chris Engelsma on Dec 26, 2026. Items 10 to 12 are his added requirements from the same day.",
       "columns": [
         "#",
         "Decision",
@@ -1030,6 +1074,22 @@
           "Shared visibility of who is working which ticket (requirement)",
           {
             "text": "Enterprise is the central repository. Each ticket shows the specific Grokbot working it, not just the user. Ticket bots keep their status current. Each account's central `Enterprise` bot can report, or draw an infographic, for one user or the whole system.",
+            "tone": "info"
+          }
+        ],
+        [
+          "11",
+          "Default route after implementation (requirement)",
+          {
+            "text": "Grokbot via Remote UI is the default route. gpu-server / Qwen 4 stays available in the Enterprise account setting so the team can switch back at any time.",
+            "tone": "info"
+          }
+        ],
+        [
+          "12",
+          "Enterprise Intake submission channel (requirement)",
+          {
+            "text": "Chris can submit bug reports and feature requests, with screenshots, to the `Enterprise Intake` bot. It creates the ticket through the API, logged as a user in Account 1 or Enterprise, attaches the screenshots, and the ticket follows the standard pipeline.",
             "tone": "info"
           }
         ]
