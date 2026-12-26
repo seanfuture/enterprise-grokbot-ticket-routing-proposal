@@ -50,7 +50,8 @@
         "**3. Ticket bot lifecycle.** Once the ticket exists, has its `T-####` number and its AI name, Enterprise asks Remote UI to create a bot titled `ENT - [ticket number] - [ticket name]` on the chosen user's computer. The bot works the ticket with the same autonomous workflow and reports progress back to the ticket. When the ticket becomes **resolved or closed**, the bot is deleted; if that computer is offline at that moment, the delete is queued and retried on reconnect.",
         "**4. Two-tier approval policy.** Tickets submitted by a user in **Account 1** or **Enterprise** (including tickets Grokbot submits outside the UI, which are logged as a user in one of those accounts) start automatically and are **auto-resolved** when the bot finishes, unless the description says not to auto-resolve. Tickets from **all other accounts (customers)** wait for **human approval before any AI credits or tokens are spent**, including before AI rename, and a human marks them resolved or closed after reviewing the final build.",
         "**5. Central visibility and reporting.** Enterprise itself is the central record of who is working on what. Every support ticket shows not only the human assignee but the **specific Grokbot** working it, with its stage, latest status note, PR link and last update. Each ticket bot keeps those fields current as it works. Every user account has a central **`Enterprise`** bot that can be asked, at any time, for a live status report or an infographic image, either for that user or across the whole system (see [Central visibility](#visibility)).",
-        "**6. Enterprise Intake submission channel.** Chris can submit any new bug report or feature request directly to the **`Enterprise Intake`** bot, including screenshots. Enterprise Intake automatically creates the Enterprise support ticket through the API, logged under a user in **Account 1** or **Enterprise**, and uploads and attaches any screenshots the same way Report an Issue does. The ticket then follows the standard pipeline: ticket number (`T-####`), AI rename on creation, routing to a Grokbot (`ENT - T-#### - [ticket name]`), live status updates, auto-resolve unless the description opts out, and bot deletion (see [Enterprise Intake channel](#intake))."
+        "**6. Enterprise Intake submission channel.** Chris can submit any new bug report or feature request directly to the **`Enterprise Intake`** bot, including screenshots. Enterprise Intake automatically creates the Enterprise support ticket through the API, logged under a user in **Account 1** or **Enterprise**, and uploads and attaches any screenshots the same way Report an Issue does. The ticket then follows the standard pipeline: ticket number (`T-####`), AI rename on creation, routing to a Grokbot (`ENT - T-#### - [ticket name]`), live status updates, auto-resolve unless the description opts out, and bot deletion (see [Enterprise Intake channel](#intake)).",
+        "**7. Cross-user ticket questions.** Anyone can ask the central `Enterprise` bot on any team member's account about a ticket or describe an issue in plain words, for example \"what's going on with that navigation removal?\" from Samuel's account. The bot uses a shared read-only Enterprise Tickets connector to search a central read-only Enterprise API across all users' bugs and features, then reads the ticket's live activity. External customer accounts only see their own tickets (see [Central visibility](#visibility))."
       ]
     },
     {
@@ -670,6 +671,11 @@
           "Support tickets",
           "`submitterAccountKey`, `submittedVia` (`ui` / `grokbot` / `enterprise_intake`)",
           "Decide the approval tier; Enterprise Intake and other Grokbot submissions outside the UI are logged as an Account 1 or Enterprise user"
+        ],
+        [
+          "Support tickets (search index)",
+          "Search index over AI title, `originalName`, description, ticket notes, PR title, and assigned user and bot names, with semantic matching",
+          "Lets plain-language questions find the right ticket"
         ]
       ]
     },
@@ -742,6 +748,14 @@
         [
           "Status endpoint unavailable",
           "The central `Enterprise` bot says the report could not be loaded and when the last successful read was, rather than showing an out-of-date picture as current."
+        ],
+        [
+          "Plain-language search finds no match",
+          "The `Enterprise` bot says it found no matching ticket and suggests searching by ticket number or different words."
+        ],
+        [
+          "Plain-language search finds several matches",
+          "The `Enterprise` bot lists the candidates with ticket numbers, names and stages, and asks which one."
         ]
       ]
     },
@@ -769,7 +783,7 @@
         },
         {
           "title": "Phase 5: Central visibility and Enterprise bot reporting",
-          "detail": "Add the assigned-bot fields and the \"Assigned bot\" panel on support tickets, the bot status write-back (stage, note, PR link, heartbeat), the read-only `GET /api/support-tickets/active-bot-assignments?scope=user|all` endpoint, and instructions for each account's central `Enterprise` bot to return a status report or infographic image for one user or the whole system."
+          "detail": "Add the assigned-bot fields and the \"Assigned bot\" panel on support tickets, the bot status write-back (stage, note, PR link, heartbeat), the read-only `GET /api/support-tickets/active-bot-assignments?scope=user|all` endpoint, and instructions for each account's central `Enterprise` bot to return a status report or infographic image for one user or the whole system. Also add the read-only search and ticket activity endpoints, the search index, the shared read-only Enterprise Tickets connector on every team member's central `Enterprise` bot, and the optional Remote UI drill-down by `assignedBotId`."
         },
         {
           "title": "Phase 6: Enterprise Intake submission channel",
@@ -794,7 +808,9 @@
         "Added at Chris Engelsma's request on Dec 26, 2026. Everyone working tickets, people and bots alike, should be able to see which users and which bots are working on which tickets. **Enterprise itself is the central repository**: the support ticket records and a read-only query endpoint. Any user or bot that needs to know looks it up there, so there is one shared answer. Chris noted the Enterprise production instance is fine as that central place; during the dev pilot the same records live on dev.",
         "**Bot attribution, not just the user.** Each ticket shows the human assignee and, separately, the exact Grokbot working it: the Remote UI user who owns it, the bot's id and its title (`ENT - T-#### - <ticket name>`). The ticket details screen gets an **Assigned bot** panel next to the assignee, and the listing can show an Assigned bot column.",
         "**Live status.** As it works, each ticket bot writes its stage, a short status note, its PR link and a heartbeat back to its ticket. The central record is therefore current whenever someone asks.",
-        "**Central `Enterprise` bot per user account.** Each user account has a central bot named `Enterprise`. Anyone can ask it what bots are working on what tickets, either for that user or across the whole system. It reads the status endpoint and answers with a structured status report, or generates an infographic image."
+        "**Central `Enterprise` bot per user account.** Each user account has a central bot named `Enterprise`. Anyone can ask it what bots are working on what tickets, either for that user or across the whole system. It reads the status endpoint and answers with a structured status report, or generates an infographic image.",
+        "**Asking about any ticket from any account.** Added and approved by Chris Engelsma on Dec 26, 2026. Anyone should be able to ask the central `Enterprise` bot on **any** team member's account what is going on with a ticket, or describe an issue in plain words, and get an answer that covers all users' activity, for bugs and features alike. For example, under Samuel's account: \"Hey, what's going on with that navigation removal?\" should find the ticket for Chris's request to remove the navigation from mobile on the home screen, whoever submitted it and whichever user's Grokbot is working it.",
+        "**How it works.** Enterprise exposes a read-only query API with three endpoints. Every team member's central `Enterprise` bot gets the same shared read-only **Enterprise Tickets** connector (an MCP connector or shared skill), authenticated with an internal team read-only service token. The bot searches Enterprise, reads the matching ticket's live state, and answers. No bot-to-bot polling is needed, because every ticket bot already writes its stage, status note, PR link and heartbeat back to Enterprise."
       ]
     },
     {
@@ -843,7 +859,7 @@
       "type": "diagram",
       "title": "How visibility flows",
       "direction": "horizontal",
-      "text": "Ticket bots write status to Enterprise. The central `Enterprise` bot of each account reads it and reports.",
+      "text": "Ticket bots write status to Enterprise. The central `Enterprise` bot of each account reads it through the shared read-only connector and reports, including answers to plain-language questions about any ticket.",
       "nodes": [
         {
           "id": "bots",
@@ -858,19 +874,19 @@
         },
         {
           "id": "api",
-          "label": "Status endpoint",
-          "detail": "`GET /api/support-tickets/active-bot-assignments?scope=user|all` (read-only)"
+          "label": "Read-only query API",
+          "detail": "Search, ticket activity, and active bot assignments"
         },
         {
           "id": "ebot",
           "label": "Central `Enterprise` bot",
-          "detail": "One per user account; answers status questions",
+          "detail": "One per user account; Enterprise Tickets connector",
           "kind": "person"
         },
         {
           "id": "out",
           "label": "Report or infographic",
-          "detail": "For one user or the whole system",
+          "detail": "Ticket answer, report or infographic",
           "kind": "terminal"
         }
       ]
@@ -898,6 +914,93 @@
       ]
     },
     {
+      "type": "table",
+      "title": "Read-only central Enterprise query API",
+      "text": "Covers all bugs and features, open and recently closed.",
+      "columns": [
+        "Endpoint",
+        "Purpose",
+        "Details"
+      ],
+      "rows": [
+        [
+          "`GET /api/support-tickets/search?q=...&status=...&user=...`",
+          "Find tickets from a plain-language description or ticket number",
+          "Keyword plus semantic search across AI-generated titles, original descriptions, ticket notes, PR titles, and assigned user and bot names. \"That navigation removal\" matches `T-0412 - Remove mobile home screen navigation` even when the wording differs. Optional filters for status and user."
+        ],
+        [
+          "`GET /api/support-tickets/:id/activity`",
+          "Full live picture of one ticket",
+          "Status, submitting user and account, assigned Remote UI user and Grokbot (`ENT - T-#### - ...`), live stage, latest status note, PR and CI status, and recent notes and proof links."
+        ],
+        [
+          "`GET /api/support-tickets/active-bot-assignments?scope=user|all`",
+          "Live snapshot for status reports and infographics",
+          "Per-user or system-wide list of active ticket bots, stages, blockers and usage."
+        ]
+      ]
+    },
+    {
+      "type": "steps",
+      "title": "Example: asking from Samuel's account",
+      "items": [
+        {
+          "title": "Question",
+          "detail": "Samuel asks his central `Enterprise` bot: \"Hey, what's going on with that navigation removal?\""
+        },
+        {
+          "title": "Search",
+          "detail": "The bot calls the search endpoint with \"navigation removal\" through the shared Enterprise Tickets connector."
+        },
+        {
+          "title": "Match",
+          "detail": "Enterprise returns the ticket for removing the mobile home screen navigation, submitted by Chris."
+        },
+        {
+          "title": "Live details",
+          "detail": "The bot calls the activity endpoint for that ticket and reads status, assigned Remote UI user and Grokbot, stage, latest status note, and PR and CI status."
+        },
+        {
+          "title": "Answer",
+          "detail": "Samuel gets a short answer with the ticket number, who and which bot is working it, the current stage, and links to the ticket and PR. If several tickets match, the bot lists them and asks which one."
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Shared read-only Enterprise Tickets connector",
+      "columns": [
+        "Aspect",
+        "Design"
+      ],
+      "rows": [
+        [
+          "Where",
+          "Installed on every team member's central `Enterprise` bot (for example Chris, Samuel, Sean and Ashton)."
+        ],
+        [
+          "Authentication",
+          "Internal team read-only service token, kept in the team's credential store and never in code or chat."
+        ],
+        [
+          "Capabilities",
+          "Search tickets, read ticket activity, and list active bot assignments. No write access."
+        ],
+        [
+          "Cross-user visibility",
+          "Internal team bots can see activity across all users, without messaging other bots."
+        ],
+        [
+          "Customer isolation",
+          "External customer accounts do not get this connector and only see their own tickets."
+        ],
+        [
+          "Optional live drill-down",
+          "If someone asks for in-the-moment details not yet written to a ticket note and the ticket bot is still running, the `Enterprise` bot can read the latest status from Remote UI using the ticket's `assignedBotId`, without interrupting the working bot."
+        ]
+      ]
+    },
+    {
       "type": "list",
       "style": "bullet",
       "title": "Visibility rules",
@@ -906,7 +1009,9 @@
         "**Read-only.** The status endpoint never changes tickets. Status writes come only from the assigned bot, the dispatcher and people working the ticket.",
         "**Access.** Users and bots see assignments through their normal Enterprise permissions. The central `Enterprise` bot uses a read-only credential from the team's credential store.",
         "**Qwen route.** Tickets handled by gpu-server / Qwen 4 appear in the same report with `assignedRoute: gpu_server_qwen4` and their Enterprise cloud agent, so one report covers both routes.",
-        "**After deletion.** When a bot is deleted on resolved or closed, the ticket keeps who worked it and its final stage in history, and it drops out of the active list."
+        "**After deletion.** When a bot is deleted on resolved or closed, the ticket keeps who worked it and its final stage in history, and it drops out of the active list.",
+        "**Plain-language questions.** Search covers AI titles, original descriptions, notes, PR titles and assigned user and bot names, so questions do not need a ticket number.",
+        "**Ambiguous matches.** If a search returns several plausible tickets, the `Enterprise` bot lists them with ticket numbers and asks which one, rather than guessing."
       ]
     },
     {
@@ -990,7 +1095,7 @@
       "id": "decisions",
       "eyebrow": "Decisions",
       "title": "Finalized decisions",
-      "text": "Decisions 1 to 9 were locked in by Chris Engelsma on Dec 26, 2026. Items 10 to 12 are his added requirements from the same day.",
+      "text": "Decisions 1 to 9 were locked in by Chris Engelsma on Dec 26, 2026. Items 10 to 13 are his added requirements from the same day; item 13 was approved as proposed.",
       "columns": [
         "#",
         "Decision",
@@ -1090,6 +1195,14 @@
           "Enterprise Intake submission channel (requirement)",
           {
             "text": "Chris can submit bug reports and feature requests, with screenshots, to the `Enterprise Intake` bot. It creates the ticket through the API, logged as a user in Account 1 or Enterprise, attaches the screenshots, and the ticket follows the standard pipeline.",
+            "tone": "info"
+          }
+        ],
+        [
+          "13",
+          "Cross-user natural-language ticket questions (approved)",
+          {
+            "text": "A read-only Enterprise query API (search, ticket activity, active bot assignments) plus a shared read-only Enterprise Tickets connector on every team member's central `Enterprise` bot, so anyone can ask about any ticket or describe an issue from any account. Optional live Remote UI drill-down by `assignedBotId`. Customer accounts only see their own tickets.",
             "tone": "info"
           }
         ]
