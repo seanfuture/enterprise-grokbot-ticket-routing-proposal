@@ -18,7 +18,7 @@
     {
       "type": "intro",
       "title": "Routing support tickets to Grokbot through Remote UI",
-      "text": "A proposal for three linked changes: a **platform-wide AI record naming** option on any model, an **Enterprise account setting** that chooses where support tickets go for AI processing, and a **Remote UI integration** that creates one Grokbot per ticket, drives it until the ticket is resolved or closed, and deletes the bot afterwards. All decisions are **finalized** (see [Finalized decisions](#decisions)).",
+      "text": "A proposal for three linked changes: a **platform-wide AI record naming** option on any model, an **Enterprise account setting** that chooses where support tickets go for AI processing, and a **Remote UI integration** that creates one Grokbot per ticket, drives it until the ticket is resolved or closed, and deletes the bot afterwards, plus **central visibility** so any user or bot can see which user's Grokbot is working which ticket. All decisions are **finalized** (see [Finalized decisions](#decisions)).",
       "notes": [
         {
           "title": "Status",
@@ -48,7 +48,8 @@
         "**1. AI record naming (platform).** Enterprise already has AI naming, but only as a suggestion inside the details flyout while a person edits a record (`isAutomaticallyNamed`, enabled on Opportunities and Sales Targets). It never runs for records created by Report an Issue, the API, imports or sync. The proposal adds two model options, **AI rename on creation** and **AI rename on change**, both defaulting to `false`, enforced on the server for every write path. Support Tickets get rename on creation `true` and rename on change `false`. The existing flyout option stays separate from the two new options.",
         "**2. Routing setting.** A new account-scoped setting on the Enterprise account, `supportTicketAiRoute`, with values `gpu_qwen4` (default, current behavior) and `grokbot_remote_ui`. On the Grokbot route, the ticket goes to the Remote UI user who is online, unlocked and connected to a computer and has the lowest usage percent. Every user in the Remote UI network is eligible automatically. If nobody is eligible, the ticket waits in queue and an alert is sent.",
         "**3. Ticket bot lifecycle.** Once the ticket exists, has its `T-####` number and its AI name, Enterprise asks Remote UI to create a bot titled `ENT - [ticket number] - [ticket name]` on the chosen user's computer. The bot works the ticket with the same autonomous workflow and reports progress back to the ticket. When the ticket becomes **resolved or closed**, the bot is deleted; if that computer is offline at that moment, the delete is queued and retried on reconnect.",
-        "**4. Two-tier approval policy.** Tickets submitted by a user in **Account 1** or **Enterprise** (including tickets Grokbot submits outside the UI, which are logged as a user in one of those accounts) start automatically and are **auto-resolved** when the bot finishes, unless the description says not to auto-resolve. Tickets from **all other accounts (customers)** wait for **human approval before any AI credits or tokens are spent**, including before AI rename, and a human marks them resolved or closed after reviewing the final build."
+        "**4. Two-tier approval policy.** Tickets submitted by a user in **Account 1** or **Enterprise** (including tickets Grokbot submits outside the UI, which are logged as a user in one of those accounts) start automatically and are **auto-resolved** when the bot finishes, unless the description says not to auto-resolve. Tickets from **all other accounts (customers)** wait for **human approval before any AI credits or tokens are spent**, including before AI rename, and a human marks them resolved or closed after reviewing the final build.",
+        "**5. Central visibility and reporting.** Enterprise itself is the central record of who is working on what. Every support ticket shows not only the human assignee but the **specific Grokbot** working it, with its stage, latest status note, PR link and last update. Each ticket bot keeps those fields current as it works. Every user account has a central **`Enterprise`** bot that can be asked, at any time, for a live status report or an infographic image, either for that user or across the whole system (see [Central visibility](#visibility))."
       ]
     },
     {
@@ -167,6 +168,11 @@
           "Remote UI bot create",
           "No create-bot endpoint or helper action. Helper actions today: open, send, press, scroll, refresh, file fetch, send images, pin, hide, delete.",
           "**New:** a create-bot action in the helper and a hub endpoint."
+        ],
+        [
+          "Ticket assignment visibility",
+          "Tickets have a human `assignedTo` and an `assignedAiAgent` link to the Enterprise cloud agent. The agent name is `Support · <last 6 of record id> · <issue>`, and there is no field naming a Remote UI user or that user's Grokbot.",
+          "**New:** dedicated assigned-bot fields on the ticket, an \"Assigned bot\" panel in the ticket UI, and a read-only status endpoint for reports."
         ]
       ]
     },
@@ -176,7 +182,7 @@
       "eyebrow": "Architecture",
       "title": "End-to-end flow",
       "direction": "vertical",
-      "text": "The ticket is always created and numbered first. Customer tickets then wait for human approval before any AI is used. AI naming runs before routing. The bot is deleted when the ticket becomes resolved or closed.",
+      "text": "The ticket is always created and numbered first. Customer tickets then wait for human approval before any AI is used. AI naming runs before routing. The assigned user and bot are recorded on the ticket, and the bot keeps its status current in Enterprise. The bot is deleted when the ticket becomes resolved or closed.",
       "nodes": [
         {
           "id": "report",
@@ -222,13 +228,13 @@
         {
           "id": "create",
           "label": "Create bot",
-          "detail": "`ENT - T-0123 - <ticket name>` on that user's computer",
+          "detail": "`ENT - T-0123 - <ticket name>`. Ticket records assigned user, bot id and bot title",
           "kind": "accent"
         },
         {
           "id": "work",
           "label": "Bot works the ticket",
-          "detail": "Same v3 workflow; progress written back to ticket notes and `aiWorkflowState`"
+          "detail": "Same v3 workflow; bot updates stage, status note, PR link and heartbeat on the ticket"
         },
         {
           "id": "finish",
@@ -251,7 +257,7 @@
         {
           "id": "delete",
           "label": "Delete bot",
-          "detail": "Immediately, or queued until the computer reconnects",
+          "detail": "Immediately, or queued until reconnect. Assignment kept in history for reports",
           "kind": "terminal"
         }
       ],
@@ -564,12 +570,12 @@
         ],
         [
           "`creating`",
-          "Create requested with idempotency key = ticket id",
+          "Create requested with idempotency key = ticket id; on success the ticket records the assigned Remote UI user, bot id and bot title",
           "`running`, or `create_failed` then retry"
         ],
         [
           "`running`",
-          "Bot exists and is working; progress lands on the ticket",
+          "Bot exists and is working; it updates its stage, status note, PR link and heartbeat on the ticket",
           "`awaiting_resolution`"
         ],
         [
@@ -584,7 +590,7 @@
         ],
         [
           "`deleted`",
-          "Bot removed; ledger kept for audit",
+          "Bot removed; assignment and final status kept on the ticket history and ledger for audit and reports",
           "Terminal"
         ]
       ]
@@ -615,13 +621,38 @@
         ],
         [
           "Support tickets",
-          "`aiStartApproval` (`not_required` / `pending` / `approved` / `rejected`), approver and time; `autoResolveOptOut` (boolean)",
-          "Customer start gate, and the description opt-out from auto-resolve"
+          "`assignedRoute` (`gpu_server_qwen4` / `grokbot_remote_ui`)",
+          "Which AI route is handling the ticket"
         ],
         [
           "Support tickets",
-          "`aiRoute` (`gpu_qwen4` / `grokbot_remote_ui`), `remoteUiPerson`, `remoteUiBotId`, `remoteUiBotTitle`",
-          "Show where the ticket went and link to its bot"
+          "`assignedRemoteUiUserId`, `assignedRemoteUiUserName`",
+          "The Remote UI user whose computer runs the ticket bot, shown next to the human assignee"
+        ],
+        [
+          "Support tickets",
+          "`assignedBotId`, `assignedBotTitle` (`ENT - T-#### - <ticket name>`)",
+          "The specific Grokbot working the ticket, not just the user"
+        ],
+        [
+          "Support tickets",
+          "`assignedBotStage` (`claiming` / `reproducing` / `specifying` / `implementing` / `testing` / `proving` / `awaiting_resolution` / `blocked` / `done`), `assignedBotStatusNote`",
+          "Current stage and a short status summary written by the bot"
+        ],
+        [
+          "Support tickets",
+          "`assignedBotUpdatedAt`, `assignedBotHeartbeatAt`",
+          "When the bot last changed its status, and its last sign of life (a stale heartbeat is shown as possibly stalled)"
+        ],
+        [
+          "Support tickets",
+          "`assignedPrUrl`",
+          "Pull request opened by the bot, once it exists"
+        ],
+        [
+          "Support tickets",
+          "`aiStartApproval` (`not_required` / `pending` / `approved` / `rejected`), approver and time; `autoResolveOptOut` (boolean)",
+          "Customer start gate, and the description opt-out from auto-resolve"
         ],
         [
           "Account settings (Enterprise)",
@@ -701,6 +732,14 @@
         [
           "Route switched while tickets are in flight",
           "In-flight tickets keep their route; only newly dispatched tickets use the new setting."
+        ],
+        [
+          "Bot stops updating its status",
+          "If `assignedBotHeartbeatAt` is older than a threshold, reports and the ticket panel mark the bot as possibly stalled, and the watchdog checks it."
+        ],
+        [
+          "Status endpoint unavailable",
+          "The central `Enterprise` bot says the report could not be loaded and when the last successful read was, rather than showing an out-of-date picture as current."
         ]
       ]
     },
@@ -724,16 +763,144 @@
         },
         {
           "title": "Phase 4: Grokbot dispatcher and lifecycle",
-          "detail": "Enterprise dispatcher: select from all eligible Remote UI users, create bot, kick off the v3 workflow adapted for Grokbot, track progress, watchdog, auto-resolve internal tickets, delete on resolved or closed, reconciliation."
+          "detail": "Enterprise dispatcher: select from all eligible Remote UI users, create bot, kick off the v3 workflow adapted for Grokbot, track progress, watchdog, auto-resolve internal tickets, delete on resolved or closed, reconciliation. Record the assigned Remote UI user and bot on the ticket."
         },
         {
-          "title": "Phase 5: Dev pilot",
+          "title": "Phase 5: Central visibility and Enterprise bot reporting",
+          "detail": "Add the assigned-bot fields and the \"Assigned bot\" panel on support tickets, the bot status write-back (stage, note, PR link, heartbeat), the read-only `GET /api/support-tickets/active-bot-assignments?scope=user|all` endpoint, and instructions for each account's central `Enterprise` bot to return a status report or infographic image for one user or the whole system."
+        },
+        {
+          "title": "Phase 6: Dev pilot",
           "detail": "Pilot on dev first. Switch dev to `grokbot_remote_ui`, run real tickets from internal and customer accounts end to end, and check naming quality, approval gates, routing spread, duplicate protection and cleanup. Switch back instantly if needed."
         },
         {
-          "title": "Phase 6: Production decision",
+          "title": "Phase 7: Production decision",
           "detail": "Only after the dev pilot: decide when production ticket automation is enabled and which route it uses."
         }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "visibility",
+      "eyebrow": "Part 4",
+      "title": "Central visibility, bot attribution & Enterprise bot reporting",
+      "paragraphs": [
+        "Added at Chris Engelsma's request on Dec 26, 2026. Everyone working tickets, people and bots alike, should be able to see which users and which bots are working on which tickets. **Enterprise itself is the central repository**: the support ticket records and a read-only query endpoint. Any user or bot that needs to know looks it up there, so there is one shared answer. Chris noted the Enterprise production instance is fine as that central place; during the dev pilot the same records live on dev.",
+        "**Bot attribution, not just the user.** Each ticket shows the human assignee and, separately, the exact Grokbot working it: the Remote UI user who owns it, the bot's id and its title (`ENT - T-#### - <ticket name>`). The ticket details screen gets an **Assigned bot** panel next to the assignee, and the listing can show an Assigned bot column.",
+        "**Live status.** As it works, each ticket bot writes its stage, a short status note, its PR link and a heartbeat back to its ticket. The central record is therefore current whenever someone asks.",
+        "**Central `Enterprise` bot per user account.** Each user account has a central bot named `Enterprise`. Anyone can ask it what bots are working on what tickets, either for that user or across the whole system. It reads the status endpoint and answers with a structured status report, or generates an infographic image."
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Assigned bot fields on the support ticket",
+      "columns": [
+        "Field",
+        "Meaning"
+      ],
+      "rows": [
+        [
+          "`assignedRoute`",
+          "`grokbot_remote_ui` or `gpu_server_qwen4`"
+        ],
+        [
+          "`assignedRemoteUiUserId`, `assignedRemoteUiUserName`",
+          "The Remote UI user whose computer runs the ticket bot"
+        ],
+        [
+          "`assignedBotId`",
+          "Stable id of the Grokbot working the ticket"
+        ],
+        [
+          "`assignedBotTitle`",
+          "Bot title, `ENT - T-#### - <ticket name>`"
+        ],
+        [
+          "`assignedBotStage`",
+          "`claiming`, `reproducing`, `specifying`, `implementing`, `testing`, `proving`, `awaiting_resolution`, `blocked` or `done`"
+        ],
+        [
+          "`assignedBotStatusNote`",
+          "Short status summary written by the bot"
+        ],
+        [
+          "`assignedBotUpdatedAt`, `assignedBotHeartbeatAt`",
+          "Last status change and last sign of life"
+        ],
+        [
+          "`assignedPrUrl`",
+          "Pull request opened for the ticket"
+        ]
+      ]
+    },
+    {
+      "type": "diagram",
+      "title": "How visibility flows",
+      "direction": "horizontal",
+      "text": "Ticket bots write status to Enterprise. The central `Enterprise` bot of each account reads it and reports.",
+      "nodes": [
+        {
+          "id": "bots",
+          "label": "Ticket bots",
+          "detail": "`ENT - T-#### - ...` on each user's computer",
+          "kind": "accent"
+        },
+        {
+          "id": "ent",
+          "label": "Enterprise support tickets",
+          "detail": "Central record: assigned user, assigned bot, stage, note, PR, heartbeat"
+        },
+        {
+          "id": "api",
+          "label": "Status endpoint",
+          "detail": "`GET /api/support-tickets/active-bot-assignments?scope=user|all` (read-only)"
+        },
+        {
+          "id": "ebot",
+          "label": "Central `Enterprise` bot",
+          "detail": "One per user account; answers status questions",
+          "kind": "person"
+        },
+        {
+          "id": "out",
+          "label": "Report or infographic",
+          "detail": "For one user or the whole system",
+          "kind": "terminal"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Status report and infographic contents",
+      "columns": [
+        "View",
+        "Shows"
+      ],
+      "rows": [
+        [
+          "One user (`scope=user`)",
+          "That user's active ticket bots: ticket number and name, bot title, stage, status note, PR link, last update, and any blocked or stalled bots"
+        ],
+        [
+          "Whole system (`scope=all`)",
+          "All users and their active ticket bots, grouped by user, with stage counts, blockers, tickets waiting in queue or for approval, and each user's usage percent"
+        ],
+        [
+          "Infographic image",
+          "The same data drawn as a visual: users as columns or rows, one card per ticket bot coloured by stage, blockers highlighted, and totals at the top"
+        ]
+      ]
+    },
+    {
+      "type": "list",
+      "style": "bullet",
+      "title": "Visibility rules",
+      "items": [
+        "**One source of truth.** Reports read Enterprise ticket records only; bots do not keep separate lists.",
+        "**Read-only.** The status endpoint never changes tickets. Status writes come only from the assigned bot, the dispatcher and people working the ticket.",
+        "**Access.** Users and bots see assignments through their normal Enterprise permissions. The central `Enterprise` bot uses a read-only credential from the team's credential store.",
+        "**Qwen route.** Tickets handled by gpu-server / Qwen 4 appear in the same report with `assignedRoute: gpu_server_qwen4` and their Enterprise cloud agent, so one report covers both routes.",
+        "**After deletion.** When a bot is deleted on resolved or closed, the ticket keeps who worked it and its final stage in history, and it drops out of the active list."
       ]
     },
     {
@@ -779,7 +946,7 @@
       "id": "decisions",
       "eyebrow": "Decisions",
       "title": "Finalized decisions",
-      "text": "All decisions locked in by Chris Engelsma on Dec 26, 2026.",
+      "text": "Decisions 1 to 9 were locked in by Chris Engelsma on Dec 26, 2026. Item 10 is his added requirement from the same day.",
       "columns": [
         "#",
         "Decision",
@@ -856,6 +1023,14 @@
           {
             "text": "Pilot on dev first, before any production rollout.",
             "tone": "success"
+          }
+        ],
+        [
+          "10",
+          "Shared visibility of who is working which ticket (requirement)",
+          {
+            "text": "Enterprise is the central repository. Each ticket shows the specific Grokbot working it, not just the user. Ticket bots keep their status current. Each account's central `Enterprise` bot can report, or draw an infographic, for one user or the whole system.",
+            "tone": "info"
           }
         ]
       ]
